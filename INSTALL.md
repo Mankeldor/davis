@@ -149,10 +149,10 @@ counted from the start of the birthday, 0:00 on the day:
   `php bin/console dav:sync-birthday-calendar` rebuilds all of them with the new value.
 
 **Invitation emails**: language, look, and whether users of this server get one. Without
-these, Davis writes in English and emails every attendee:
+these, Davis writes in German and emails every attendee:
 
 ```shell
-INVITE_LOCALE=de
+INVITE_LOCALE=en
 INVITE_BRAND_NAME="Example Calendar"
 INVITE_ACCENT_COLOR="#000000"
 INVITE_EMAIL_LOCAL_USERS=false

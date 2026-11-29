@@ -11,6 +11,14 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Invitation emails are in German by default.** Without `INVITE_LOCALE`, or with it empty,
+  subject, text, dates and times are now German; until now they were English. Whoever wants
+  English sets `INVITE_LOCALE=en` in `.env.local`. German dates need the PHP extension `intl`
+  with German ICU data, as before; without it the texts are German and the dates English,
+  and the diagnostics page says so.
+
 ## [5.6.3-st2.8] - 2026-11-28
 
 > **Updating needs no manual step.** No migration. Without the new setting, Davis behaves as in

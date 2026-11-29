@@ -237,10 +237,10 @@ php bin/console davis:mail:test you@example.org
 
 **Language and look of the invitation emails**
 
-All of these are optional; with none of them set, the emails are in English and look as they always did.
+All of these are optional; with none of them set, the emails look as they always did. This fork writes them in German unless `INVITE_LOCALE` says otherwise.
 
 ```shell
-INVITE_LOCALE=de                         # language of the texts and dates (en, de)
+INVITE_LOCALE=en                         # language of the texts and dates (en, de; this fork: de when empty)
 INVITE_BRAND_NAME="Example Calendar"     # sender shown as "Jane Doe via Example Calendar", and in the footer
 INVITE_LOGO_URL=https://example.org/logo.png
 INVITE_ACCENT_COLOR="#000000"            # in quotes: an unquoted value starting with # is a comment

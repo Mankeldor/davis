@@ -22,9 +22,10 @@ parameters:
     default_app_keys_enabled: "false"
     api_user_management_enabled: "%env(bool:default:default_api_user_management_enabled:API_USER_MANAGEMENT_ENABLED)%"
     default_api_user_management_enabled: "false"
-    # Scheduling emails: language and look. Empty means "as it has always been".
+    # Scheduling emails: language and look. Empty means "as it has always been", except the
+    # language: this fork writes German unless INVITE_LOCALE says otherwise.
     invite_locale: "%env(default:default_invite_locale:INVITE_LOCALE)%"
-    default_invite_locale: "en"
+    default_invite_locale: "de"
     invite_brand_name: "%env(default:default_invite_empty:INVITE_BRAND_NAME)%"
     invite_logo_url: "%env(default:default_invite_empty:INVITE_LOGO_URL)%"
     invite_accent_color: "%env(default:default_invite_empty:INVITE_ACCENT_COLOR)%"
