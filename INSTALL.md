@@ -96,7 +96,10 @@ end, in `cache:clear`:
   character gets through by chance.
 
 This applies to `DATABASE_URL` only. `MAILER_DSN` is read without `resolve:`; a password in
-it is URL-encoded, and its `%` stay single.
+it is URL-encoded, and its `%` stay single. User and password belong before the host, an
+`@` in the user written as `%40` (`smtp://calendar%40example.org:<password>@…`).
+Parameters such as `?username=…&password=…` are not read, and the mail server then refuses
+the email, typically with `554`.
 
 Everything else has a default in `.env`, explained there and in `README.md`. The settings
 this fork adds are all off by default:

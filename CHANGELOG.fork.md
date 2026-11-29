@@ -11,6 +11,15 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The `MAILER_DSN` example in `.env` showed a form that does not work.** It put user and
+  password in `?username=…&password=…`, as SwiftMailer read them; Symfony Mailer ignores
+  these parameters and sends without a login, which mail servers refuse (`554 access
+  denied`). The example now has user and password before the host, and `INSTALL.md` says
+  so. The default value stays `smtp://localhost:465`, so nothing changes for an existing
+  installation.
+
 ## [5.6.3-st2.9] - 2026-11-29
 
 > **Updating needs no manual step.** No migration. Invitation emails are German from now on
