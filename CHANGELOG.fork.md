@@ -11,6 +11,12 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+## [5.6.3-st2.9] - 2026-11-29
+
+> **Updating needs no manual step.** No migration. Invitation emails are German from now on
+> unless `.env.local` sets `INVITE_LOCALE`; to keep them English, add `INVITE_LOCALE=en`
+> before updating.
+
 ### Changed
 
 - **Invitation emails are in German by default.** Without `INVITE_LOCALE`, or with it empty,
