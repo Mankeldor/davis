@@ -11,11 +11,11 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
-## [5.6.3-st2.10] - 2026-12-17
+## [5.6.3-st2.11] - 2026-12-17
 
 > **Updating needs no manual step.** No migration. To show a logo in the invitation emails,
 > upload it in the dashboard afterwards; only templates of your own may need adjusting, see
-> "Changed".
+> "Changed". There is no release 5.6.3-st2.10: a test failed on the way to it.
 
 ### Added
 

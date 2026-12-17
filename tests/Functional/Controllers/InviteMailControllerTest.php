@@ -125,7 +125,9 @@ class InviteMailControllerTest extends WebTestCase
         yield 'svg' => ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>', 'logo.svg'];
         yield 'html named png' => ['<html><body>no</body></html>', 'logo.png'];
         yield 'cut off' => [substr(self::png(), 0, 60), 'logo.png'];
-        yield 'too many pixels' => [self::png(5000, 4000), 'logo.png'];
+        // Only the header says so: drawing an image of that size takes more memory than PHP
+        // has by default, which is the reason the size is checked
+        yield 'too many pixels' => [substr_replace(self::png(), pack('NN', 5000, 4000), 16, 8), 'logo.png'];
     }
 
     public function testAFileThatIsTooLargeIsRefused(): void
