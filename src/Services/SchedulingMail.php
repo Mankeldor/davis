@@ -19,7 +19,7 @@ use Twig\TwigFunction;
  *  - INVITE_TEMPLATES_DIR points to a directory with templates of one's own, looked up before
  *    the ones shipped in templates/mails/.
  *
- * With none of them set, the emails read and look as they always did.
+ * None of them is needed.
  *
  * The templates are rendered by a Twig environment of their own rather than the one of the
  * dashboard: a template of the operator's must be able to fail without taking the invitation

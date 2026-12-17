@@ -1,56 +1,80 @@
 {#
-  Frame of every scheduling email: logo, header, footer. To change the look, put a file with this
+  Frame of every scheduling email: logo, card, footer. To change the look, put a file with this
   name into INVITE_TEMPLATES_DIR; to change only a part of it, start that file with
   {% extends '@davis/layout.html.twig' %} and replace the block in question.
+
+  The blocks `header` and `content` are rows of one table with a single column, 560 px wide at
+  most. Every color is written inline, because some mail clients drop the styles in the head;
+  those only add the dark version, for clients that know it.
 #}
 <!DOCTYPE html>
 <html lang="{{ locale }}">
 <head>
   <title>{% block title %}{{ t('title', {name: senderName}) }}{% endblock %}</title>
   <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <style>
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .page { background-color: #18181b !important; }
+      .card { background-color: #27272a !important; border-color: #3f3f46 !important; }
+      .tile { background-color: #18181b !important; border-color: #52525b !important; }
+      .line { border-color: #3f3f46 !important; }
+      .text, .text a { color: #fafafa !important; }
+      .muted, .muted a { color: #b4b4bd !important; }
+      .band { background-color: #52525b !important; }
+      .band-danger { background-color: #b91c1c !important; }
+      .success { color: #4ade80 !important; }
+      .warning { color: #fbbf24 !important; }
+      .danger { color: #f87171 !important; }
+      .logo { background-color: #ffffff !important; padding: 8px !important; }
+    }
+  </style>
 </head>
-<body leftmargin="0" marginwidth="0" topmargin="0" marginheight="0" offset="0" style="margin: 0; padding: 0; background: #fff; color: #111111; font-family: Arial, sans-serif; font-size: 14px; line-height: 20px;">
-<table cellspacing="0" cellpadding="0" width="100%">
-  <thead>
-    <tr>
-      <td colspan="3"> </td>
-    </tr>
-    {% if brand.logoUrl %}
-    <tr>
-      <td width="*"> </td>
-      <td width="500" style="padding: 0 0 10px 0;">
-        <img src="{{ brand.logoUrl }}" alt="{{ brand.name ?: siteUrl }}" style="display: block; max-width: 200px; max-height: 48px; border: 0;" />
-      </td>
-      <td width="*"> </td>
-    </tr>
-    {% endif %}
-    {% block header %}{% endblock %}
-  </thead>
-  <tbody>
-    {% block content %}{% endblock %}
-  </tbody>
-  <tfoot>
-    <tr>
-      <td colspan="3" height="5px"></td>
-    </tr>
-    <tr>
-      <td> </td>
-      <td style="font-size: 11px; line-height: 16px; text-align: center; color: #999999;">
-        {% block footer %}
-          {%- if brand.footer -%}
-            {{ brand.footer }}
-          {%- elseif brand.name -%}
-            {{ t('footer.branded', {brand: brand.name, name: senderName}) }}
-          {%- elseif siteUrl -%}
-            {{ t('footer.unbranded', {site: siteUrl, name: senderName}) }}
-          {%- else -%}
-            {{ t('footer.reply', {name: senderName}) }}
-          {%- endif -%}
-        {% endblock %}
-      </td>
-      <td> </td>
-    </tr>
-  </tfoot>
+<body class="page" style="margin: 0; padding: 0; background-color: #f4f4f5; -webkit-text-size-adjust: 100%;">
+<table class="page" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f4f4f5;">
+  <tr>
+    <td align="center" style="padding: 32px 16px; font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="560" style="width: 100%; max-width: 560px;">
+        {% if brand.logoUrl %}
+        <tr>
+          <td align="left" style="padding: 0 0 20px 0;">
+            <img src="{{ brand.logoUrl }}" class="logo" alt="{{ brand.name ?: siteUrl }}" style="display: block; max-width: 200px; max-height: 48px; border: 0;" />
+          </td>
+        </tr>
+        {% elseif brand.name %}
+        <tr>
+          <td class="text" align="left" style="padding: 0 0 16px 0; color: #18181b; font-size: 15px; font-weight: 600;">{{ brand.name }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td class="card" align="left" style="padding: 28px; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px;">
+            <table class="text" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="color: #18181b; font-size: 15px; line-height: 22px;">
+              {% block header %}{% endblock %}
+              {% block content %}{% endblock %}
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="muted" align="left" style="padding: 16px 0 0 0; color: #63636b; font-size: 12px; line-height: 18px;">
+            {% block footer %}
+              {%- if brand.footer -%}
+                {{ brand.footer }}
+              {%- elseif brand.name -%}
+                {{ t('footer.branded', {brand: brand.name, name: senderName}) }}
+              {%- elseif siteUrl -%}
+                {{ t('footer.unbranded', {site: siteUrl, name: senderName}) }}
+              {%- else -%}
+                {{ t('footer.reply', {name: senderName}) }}
+              {%- endif -%}
+            {% endblock %}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
 </table>
 </body>
 </html>

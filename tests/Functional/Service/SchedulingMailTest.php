@@ -134,7 +134,8 @@ class SchedulingMailTest extends KernelTestCase
 
         $body = $mail->render($mail->context('REQUEST', $this->event(['recurring' => true])));
 
-        foreach (['Jane Doe lädt Sie ein:', 'Wann', 'Teilnehmer', 'Der Termin wiederholt sich.', 'Die Einladung hängt als Datei an.', 'Antworten gehen an Jane Doe.'] as $phrase) {
+        $this->assertStringContainsString('Wann', $body['text']);
+        foreach (['Jane Doe lädt Sie ein:', 'Teilnehmer', 'Der Termin wiederholt sich.', 'Die Einladung hängt als Datei an.', 'Antworten gehen an Jane Doe.'] as $phrase) {
             $this->assertStringContainsString($phrase, $body['text']);
             $this->assertStringContainsString(htmlspecialchars($phrase), $body['html']);
         }
@@ -189,6 +190,37 @@ class SchedulingMailTest extends KernelTestCase
         $this->assertStringNotContainsString(SchedulingMail::DEFAULT_ACCENT_COLOR, $body['html']);
         $this->assertStringContainsString('Example Ltd · 1 Example Street', $body['text']);
         $this->assertStringContainsString('Example Ltd · 1 Example Street', $body['html']);
+    }
+
+    public function testWithoutALogoTheBrandNameStandsAboveTheEmail(): void
+    {
+        $mail = $this->mail(['brandName' => 'Example Calendar', 'footer' => 'Example Ltd']);
+
+        $html = $mail->render($mail->context('REQUEST', $this->event()))['html'];
+
+        $this->assertStringContainsString('>Example Calendar</td>', $html);
+    }
+
+    /**
+     * Only a cancellation strikes the date through: in every other email it still holds.
+     *
+     * @dataProvider kindsAndWhetherTheDateHolds
+     */
+    public function testTheDateIsStruckThroughWhenTheEventIsOff(string $action, bool $holds): void
+    {
+        $mail = $this->mail();
+
+        $html = $mail->render($mail->context($action, $this->event()))['html'];
+
+        $this->assertSame($holds, !str_contains($html, 'line-through'));
+        $this->assertSame($holds, str_contains($html, '>Max</a>'), 'Who else is invited matters only while the event takes place');
+    }
+
+    public static function kindsAndWhetherTheDateHolds(): iterable
+    {
+        foreach (SchedulingMail::ACTIONS as $action) {
+            yield $action => [$action, !\in_array($action, ['CANCEL', 'UNINVITED'], true)];
+        }
     }
 
     /**

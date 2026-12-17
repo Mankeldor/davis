@@ -11,6 +11,16 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Invitation emails have a new look.** A card of fixed width instead of lines across the
+  whole window, with the title, a calendar sheet and the date at the top, and place,
+  attendees, link and notes below. Cancellations strike the date through in red; changes and
+  replies have a color of their own. The emails adapt to phones and to dark mode. Without
+  `INVITE_LOGO_URL`, the name from `INVITE_BRAND_NAME` stands above the email. Texts and
+  settings are the same. The HTML frame now has one column instead of three: a template of
+  your own in `INVITE_TEMPLATES_DIR` that replaces `header` or `content` needs adjusting.
+
 ### Fixed
 
 - **The `MAILER_DSN` example in `.env` showed a form that does not work.** It put user and

@@ -5,115 +5,104 @@
 #}
 {% extends 'layout.html.twig' %}
 
+{% set off = action in ['CANCEL', 'UNINVITED'] %}
+{% set signal = {
+  UPDATE: {class: 'warning', color: '#92400e'},
+  CANCEL: {class: 'danger', color: '#b91c1c'},
+  UNINVITED: {class: 'danger', color: '#b91c1c'},
+  ACCEPTED: {class: 'success', color: '#166534'},
+  TENTATIVE: {class: 'warning', color: '#92400e'},
+  DECLINED: {class: 'danger', color: '#b91c1c'},
+}[action]|default({class: 'muted', color: '#63636b'}) %}
+
 {% block header %}
-    <tr>
-      <td width="*"> </td>
-      <td width="500">
-        <table width="100%">
-          <tr>
-            <td width="1" style="font-size: 64px; font-weight:bold;">{{ when.day }}</td>
-            <td width="*" style="padding: 10px 0;">
-              <span style=" font-size: 12px; color: #555555">{{ when.weekday }}</span><br />
-              {{ when.month }}
-            </td>
-            <td width="58" style="text-align: right;">
-            </td>
-          </tr>
-        </table>
-      </td>
-      <td width="*"> </td>
-    </tr>
-    <tr>
-      <td> </td>
-      <td style="border-top: 1px solid #cccccc"> </td>
-      <td> </td>
-    </tr>
+  <tr>
+    <td class="{{ signal.class }}" style="color: {{ signal.color }};">{{ t('heading.' ~ action|lower, {name: senderName}) }}</td>
+  </tr>
+  <tr>
+    <td style="padding: 4px 0 20px 0;">
+      <h1 class="text" style="margin: 0; color: #18181b; font-size: 22px; line-height: 28px; font-weight: 600; word-break: break-word;">{{ summary }}</h1>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+        <tr>
+          <td width="76" valign="top" style="width: 76px;">
+            <table class="tile" role="presentation" aria-hidden="true" cellspacing="0" cellpadding="0" border="0" width="76" style="width: 76px; background-color: #ffffff; border: 1px solid #d4d4d8; border-radius: 6px; overflow: hidden;">
+              <tr>
+                <td class="{{ off ? 'band-danger' : 'band' }}" align="center" style="padding: 3px 0; background-color: {{ off ? '#b91c1c' : brand.accentColor }}; color: #ffffff; font-size: 11px; line-height: 16px;">{{ when.month }}</td>
+              </tr>
+              <tr>
+                <td class="text" align="center" style="padding: 6px 0; color: #18181b; font-size: 28px; line-height: 34px; font-weight: 600;">{{ when.day }}</td>
+              </tr>
+            </table>
+          </td>
+          <td class="text" valign="middle" style="padding: 0 0 0 16px; color: #18181b;">
+            <strong style="font-weight: 600;{% if off %} text-decoration: line-through;{% endif %}">{{ when.date }}</strong>
+            {% if when.time %}<br /><span{% if off %} style="text-decoration: line-through;"{% endif %}>{{ when.time }}</span>{% endif %}
+            {% if recurring %}<br /><span class="muted" style="color: #63636b;">{{ t('when.recurring') }}</span>{% endif %}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
 {% endblock %}
 
 {% block content %}
-    <tr>
-      <td> </td>
-      <td style="text-align: center; padding: 10px 0;">
-        {{ t('heading.' ~ action|lower, {name: senderName}) }}
-        <h1 style="margin: 0; color: {{ brand.accentColor }}; font-weight: 300; line-height: 36px;">{{ summary }}</h1>
-      </td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td colspan="3"> </td>
-    </tr>
-    <tr>
-      <td> </td>
-      <td style="border-top: 1px solid #cccccc"> </td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td> </td>
-      <td>
-        <table border="0" cellpadding="0" cellspacing="10" width="100%">
-          <tr>
-            <td style="vertical-align: top; color: #777777;" width="100px">{{ t('label.when') }}</td>
-            <td>
-              <strong>{{ when.date }}</strong>
-              {% if when.time %}<br /><strong>{{ when.time }}</strong>{% endif %}
-              {% if recurring %}<br />{{ t('when.recurring') }}{% endif %}
-            </td>
-          </tr>
-          {% if action not in ['CANCEL', 'UNINVITED'] %}
-            <tr>
-              <td style="vertical-align: top; color: #777777;" width="100px">{{ t('label.attendees') }}</td>
-              <td>
-              {% for attendee in attendees %}
-                {% if attendee.email %}<a href="mailto:{{ attendee.email }}" style="color: {{ brand.accentColor }}">{{ attendee.cn }}</a>{% else %}{{ attendee.cn }}{% endif %}
-                {% if attendee.role == 'CHAIR' %}{{ t('label.organizer') }}{% endif %}
-                <br />
-              {% endfor %}
-              </td>
-            </tr>
-          {% endif %}
-          {% if location %}
-          <tr>
-            <td style="vertical-align: top; color: #777777;" width="100px">{{ t('label.where') }}</td>
-            <td>{{ location|nl2br }}</td>
-          </tr>
-          {% endif %}
-          {% if locationImageDataAsBase64 %}
-          <tr>
-            <td colspan="2">
-                <a href="{{ locationLink }}" title="{{ t('label.map') }}">
-                  <img src="data:image/png;base64,{{ locationImageDataAsBase64 }}" width="100%"/>
-                </a>
-            </td>
-          </tr>
-          {% endif %}
-          {% if url %}
-          <tr>
-            <td style="vertical-align: top; color: #777777;" width="100px">{{ t('label.url') }}</td>
-            <td>
-              <a href="{{ url }}" style="color: #aaaaaa">{{ url }}</a>
-            </td>
-          </tr>
-          {% endif %}
-          {% if description %}
-          <tr>
-            <td style="vertical-align: top; color: #777777;" width="100px">{{ t('label.notes') }}</td>
-            <td>{{ description|nl2br }}</td>
-          </tr>
-          {% endif %}
-        </table>
-      </td>
-      <td> </td>
-    </tr>
-    {% if attached and action in ['REQUEST', 'UPDATE'] %}
-    <tr>
-      <td> </td>
-      <td style="padding: 0 10px 10px 10px; color: #555555;">{{ t('hint.reply') }}</td>
-      <td> </td>
-    </tr>
-    {% endif %}
-    <tr>
-      <td> </td>
-      <td style="border-bottom: 1px solid #cccccc"> </td>
-      <td> </td>
-    </tr>
+  {% if not off or location or url or description %}
+  <tr>
+    <td style="padding: 20px 0 0 0;">
+      <table class="line" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 1px solid #e4e4e7;">
+        <tr><td colspan="2" height="8" style="height: 8px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+        {% if location %}
+        <tr>
+          <td class="muted" valign="top" width="100" style="width: 100px; padding: 6px 12px 6px 0; color: #63636b;">{{ t('label.where') }}</td>
+          <td class="text" valign="top" style="padding: 6px 0; color: #18181b; word-break: break-word;">{{ location|nl2br }}</td>
+        </tr>
+        {% endif %}
+        {% if locationImageDataAsBase64 %}
+        <tr>
+          <td colspan="2" style="padding: 6px 0;">
+            <a href="{{ locationLink }}" title="{{ t('label.map') }}"><img src="data:image/png;base64,{{ locationImageDataAsBase64 }}" width="100%" alt="{{ t('label.map') }}" style="display: block; width: 100%; border: 0; border-radius: 6px;" /></a>
+          </td>
+        </tr>
+        {% endif %}
+        {% if not off %}
+        <tr>
+          <td class="muted" valign="top" width="100" style="width: 100px; padding: 6px 12px 6px 0; color: #63636b;">{{ t('label.attendees') }}</td>
+          <td class="text" valign="top" style="padding: 6px 0; color: #18181b; word-break: break-word;">
+            {% for attendee in attendees %}
+              {% if attendee.email %}<a class="text" href="mailto:{{ attendee.email }}" style="color: #18181b; text-decoration: none;">{{ attendee.cn }}</a>{% else %}{{ attendee.cn }}{% endif %}
+              {% if attendee.role == 'CHAIR' %}<span class="muted" style="color: #63636b;">{{ t('label.organizer') }}</span>{% endif %}
+              {% if not loop.last %}<br />{% endif %}
+            {% endfor %}
+          </td>
+        </tr>
+        {% endif %}
+        {% if url %}
+        <tr>
+          <td class="muted" valign="top" width="100" style="width: 100px; padding: 6px 12px 6px 0; color: #63636b;">{{ t('label.url') }}</td>
+          <td class="text" valign="top" style="padding: 6px 0; word-break: break-all;"><a href="{{ url }}" style="color: {{ brand.accentColor }}; text-decoration: underline;">{{ url }}</a></td>
+        </tr>
+        {% endif %}
+        {% if description %}
+        <tr>
+          <td class="muted" valign="top" width="100" style="width: 100px; padding: 6px 12px 6px 0; color: #63636b;">{{ t('label.notes') }}</td>
+          <td class="text" valign="top" style="padding: 6px 0; color: #18181b; word-break: break-word;">{{ description|nl2br }}</td>
+        </tr>
+        {% endif %}
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+  {% if attached and action in ['REQUEST', 'UPDATE'] %}
+  <tr>
+    <td style="padding: 14px 0 0 0;">
+      <table class="line" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 1px solid #e4e4e7;">
+        <tr><td class="muted" style="padding: 14px 0 0 0; color: #63636b; font-size: 13px; line-height: 20px;">{{ t('hint.reply') }}</td></tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
 {% endblock %}

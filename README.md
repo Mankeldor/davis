@@ -237,12 +237,12 @@ php bin/console davis:mail:test you@example.org
 
 **Language and look of the invitation emails**
 
-All of these are optional; with none of them set, the emails look as they always did. This fork writes them in German unless `INVITE_LOCALE` says otherwise.
+All of these are optional. This fork writes them in German unless `INVITE_LOCALE` says otherwise.
 
 ```shell
 INVITE_LOCALE=en                         # language of the texts and dates (en, de; this fork: de when empty)
 INVITE_BRAND_NAME="Example Calendar"     # sender shown as "Jane Doe via Example Calendar", and in the footer
-INVITE_LOGO_URL=https://example.org/logo.png
+INVITE_LOGO_URL=https://example.org/logo.png  # PNG or JPEG: many mail programs do not show SVG; without it, the brand name stands above the email
 INVITE_ACCENT_COLOR="#000000"            # in quotes: an unquoted value starting with # is a comment
 INVITE_FOOTER="Example Ltd · 1 Example Street"
 INVITE_EMAIL_LOCAL_USERS=true            # false: users of this server get invitations and replies in their calendar only
@@ -259,7 +259,7 @@ For more than that, put templates of your own into a directory outside the insta
 | `layout.html.twig`, `layout.txt.twig` | The frame: logo, header and footer, in the HTML and the text part |
 | `scheduling.html.twig`, `scheduling.txt.twig` | What the email says, for all seven kinds |
 
-A template of your own can extend the built-in one and replace a single block, for example `{% extends '@davis/layout.html.twig' %}` and then `{% block footer %}…{% endblock %}`. The text of the emails is in `translations/mails+intl-icu.<language>.xlf`, and the templates get it with `t('key', {name: …})`.
+A template of your own can extend the built-in one and replace a single block, for example `{% extends '@davis/layout.html.twig' %}` and then `{% block footer %}…{% endblock %}`. The blocks `header` and `content` of the HTML part are rows (`<tr>`) of a table with one column. The text of the emails is in `translations/mails+intl-icu.<language>.xlf`, and the templates get it with `t('key', {name: …})`.
 
 If a template of your own fails, the email is sent with the built-in one and the error is logged; the diagnostics page shows templates that do not compile. Templates are Twig and can do anything Twig can, so the directory must only be writable by whoever administers the server.
 
