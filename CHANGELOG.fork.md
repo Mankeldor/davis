@@ -11,6 +11,12 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+## [5.6.3-st2.10] - 2026-12-17
+
+> **Updating needs no manual step.** No migration. To show a logo in the invitation emails,
+> upload it in the dashboard afterwards; only templates of your own may need adjusting, see
+> "Changed".
+
 ### Added
 
 - **Upload the logo of the invitation emails in the dashboard.** *Invitation emails* in the
