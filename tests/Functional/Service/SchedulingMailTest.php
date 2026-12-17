@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Service;
 
+use App\Services\InviteLogo;
 use App\Services\SchedulingMail;
 use App\Tests\Functional\Double\RecordingLogger;
 use App\Tests\Functional\Double\SchedulingMailFactory;
@@ -190,6 +191,27 @@ class SchedulingMailTest extends KernelTestCase
         $this->assertStringNotContainsString(SchedulingMail::DEFAULT_ACCENT_COLOR, $body['html']);
         $this->assertStringContainsString('Example Ltd · 1 Example Street', $body['text']);
         $this->assertStringContainsString('Example Ltd · 1 Example Street', $body['html']);
+    }
+
+    public function testTheAddressFromTheSettingsGoesBeforeAnUploadedLogo(): void
+    {
+        $directory = sys_get_temp_dir().'/davis-logo-'.bin2hex(random_bytes(4));
+        $logo = new InviteLogo($directory);
+        $image = imagecreatetruecolor(100, 50);
+        ob_start();
+        imagepng($image);
+        $logo->store((string) ob_get_clean());
+
+        try {
+            $this->assertSame('https://dav.example.org/branding/logo?v='.$logo->version(), $this->mail(['logo' => $logo])->logoUrl());
+
+            $brand = $this->mail(['logo' => $logo, 'logoUrl' => 'https://example.org/logo.png'])->context('REQUEST', $this->event())['brand'];
+            $this->assertSame('https://example.org/logo.png', $brand['logoUrl']);
+            $this->assertNull($brand['logoWidth']);
+        } finally {
+            $logo->remove();
+            rmdir($directory);
+        }
     }
 
     public function testWithoutALogoTheBrandNameStandsAboveTheEmail(): void

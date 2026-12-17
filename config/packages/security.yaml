@@ -35,6 +35,8 @@ security:
         - { path: ^/dav, roles: PUBLIC_ACCESS }
         - { path: ^/\.well-known/, roles: PUBLIC_ACCESS }
         - { path: ^/login$, roles: PUBLIC_ACCESS }
+        # The logo in the invitation emails, fetched by the mail clients of those invited
+        - { path: ^/branding/logo$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/health$, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED }

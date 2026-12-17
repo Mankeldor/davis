@@ -32,6 +32,8 @@ parameters:
     invite_footer: "%env(default:default_invite_empty:INVITE_FOOTER)%"
     invite_templates_dir: "%env(default:default_invite_empty:INVITE_TEMPLATES_DIR)%"
     default_invite_empty: ""
+    # In var/, so that an update leaves it alone
+    invite_logo_dir: "%kernel.project_dir%/var/branding"
     invite_email_local_users: "%env(bool:default:default_invite_email_local_users:INVITE_EMAIL_LOCAL_USERS)%"
     default_invite_email_local_users: "true"
     free_busy_lookup_enabled: "%env(bool:default:default_free_busy_lookup_enabled:FREE_BUSY_LOOKUP_ENABLED)%"
@@ -89,6 +91,10 @@ services:
             $accentColor: "%invite_accent_color%"
             $footer: "%invite_footer%"
             $templatesDir: "%invite_templates_dir%"
+
+    App\Services\InviteLogo:
+        arguments:
+            $directory: "%invite_logo_dir%"
 
     App\Command\MailTestCommand:
         arguments:
@@ -154,5 +160,7 @@ when@dev:
         Symfony\Component\HttpKernel\Profiler\Profiler: '@profiler'
 
 when@test:
+    parameters:
+        invite_logo_dir: "/tmp/davis-test-branding"
     services:
         Symfony\Component\HttpKernel\Profiler\Profiler: '@profiler'

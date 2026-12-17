@@ -41,7 +41,7 @@
         {% if brand.logoUrl %}
         <tr>
           <td align="left" style="padding: 0 0 20px 0;">
-            <img src="{{ brand.logoUrl }}" class="logo" alt="{{ brand.name ?: siteUrl }}" style="display: block; max-width: 200px; max-height: 48px; border: 0;" />
+            <img src="{{ brand.logoUrl }}" class="logo" alt="{{ brand.name ?: siteUrl }}"{% if brand.logoWidth %} width="{{ brand.logoWidth }}" height="{{ brand.logoHeight }}"{% endif %} style="display: block; max-width: 200px; max-height: 48px; border: 0;" />
           </td>
         </tr>
         {% elseif brand.name %}

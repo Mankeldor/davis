@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% set menu = 'invite_mail' %}
+
+{% block body %}
+
+<h1 class="display-4 fw-lighter">{{ "title.invite_mail"|trans }}</h1>
+
+<h3 class="mb-3 mt-4">{{ "invite_mail.logo"|trans }}</h3>
+
+{% if configuredLogo %}
+<div class="alert alert-info">{{ "invite_mail.logo.configured"|trans }} <code>{{ configuredLogo }}</code></div>
+{% else %}
+<form id="invite-logo" method="post" action="{{ path('invite_mail_logo') }}" enctype="multipart/form-data" class="mb-2">
+    <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+    <label for="invite-logo-file" class="form-label">{{ "invite_mail.logo.help"|trans }}</label>
+    <div class="input-group">
+        <input id="invite-logo-file" class="form-control" type="file" name="logo" required
+               accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-svg-to-png>
+        <button type="submit" class="btn btn-primary">{{ "invite_mail.logo.upload"|trans }}</button>
+        {% if uploaded %}
+        <button type="button" class="btn btn-outline-danger" data-post-href="{{ path('invite_mail_logo_delete') }}">{{ "invite_mail.logo.delete"|trans }}</button>
+        {% endif %}
+    </div>
+</form>
+{% endif %}
+
+<h3 class="mb-3 mt-5">{{ "invite_mail.preview"|trans }}</h3>
+
+{# No scripts, no forms. The same origin only lets the frame load the logo from this server. #}
+<iframe class="border rounded w-100" height="540" sandbox="allow-same-origin" srcdoc="{{ preview }}" title="{{ "invite_mail.preview"|trans }}"></iframe>
+
+{% endblock %}

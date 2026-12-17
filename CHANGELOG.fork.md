@@ -11,15 +11,23 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **Upload the logo of the invitation emails in the dashboard.** *Invitation emails* in the
+  menu at the top right takes a PNG, JPEG, GIF, WebP or SVG and shows a preview. Davis hands
+  the logo out itself, at `/branding/logo`, and keeps it in `var/branding/`, which an update
+  leaves alone; add that directory to your backups. `INVITE_LOGO_URL` still works and takes
+  precedence.
+
 ### Changed
 
 - **Invitation emails have a new look.** A card of fixed width instead of lines across the
   whole window, with the title, a calendar sheet and the date at the top, and place,
   attendees, link and notes below. Cancellations strike the date through in red; changes and
-  replies have a color of their own. The emails adapt to phones and to dark mode. Without
-  `INVITE_LOGO_URL`, the name from `INVITE_BRAND_NAME` stands above the email. Texts and
-  settings are the same. The HTML frame now has one column instead of three: a template of
-  your own in `INVITE_TEMPLATES_DIR` that replaces `header` or `content` needs adjusting.
+  replies have a color of their own. The emails adapt to phones and to dark mode. Without a
+  logo, the name from `INVITE_BRAND_NAME` stands above the email. The HTML frame now has one
+  column instead of three: a template of your own in `INVITE_TEMPLATES_DIR` that replaces
+  `header` or `content` needs adjusting.
 
 ### Fixed
 

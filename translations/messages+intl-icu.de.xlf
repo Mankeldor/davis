@@ -1065,6 +1065,58 @@
         <source>diagnostics.invite_local_users.disabled</source>
         <target>Benutzer dieses Servers bekommen Einladungen und Antworten nur in ihrem Kalender, ohne Mail.</target>
       </trans-unit>
+      <trans-unit id="invmail01" resname="title.invite_mail">
+        <source>title.invite_mail</source>
+        <target>Einladungsmails</target>
+      </trans-unit>
+      <trans-unit id="invmail02" resname="invite_mail.logo">
+        <source>invite_mail.logo</source>
+        <target>Logo</target>
+      </trans-unit>
+      <trans-unit id="invmail03" resname="invite_mail.logo.help">
+        <source>invite_mail.logo.help</source>
+        <target>Steht oben in jeder Einladungsmail. PNG, JPEG, GIF, WebP oder SVG bis 2 MB; gespeichert wird ein PNG.</target>
+      </trans-unit>
+      <trans-unit id="invmail04" resname="invite_mail.logo.upload">
+        <source>invite_mail.logo.upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="invmail05" resname="invite_mail.logo.delete">
+        <source>invite_mail.logo.delete</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="invmail06" resname="invite_mail.logo.configured">
+        <source>invite_mail.logo.configured</source>
+        <target>Das Logo kommt aus INVITE_LOGO_URL. Ist diese Einstellung leer, lässt sich hier eines hochladen.</target>
+      </trans-unit>
+      <trans-unit id="invmail07" resname="invite_mail.logo.saved">
+        <source>invite_mail.logo.saved</source>
+        <target>Das Logo ist gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="invmail08" resname="invite_mail.logo.deleted">
+        <source>invite_mail.logo.deleted</source>
+        <target>Das Logo ist entfernt.</target>
+      </trans-unit>
+      <trans-unit id="invmail09" resname="invite_mail.logo.unusable">
+        <source>invite_mail.logo.unusable</source>
+        <target>Diese Datei lässt sich nicht als Logo verwenden. Es muss ein Bild bis 2 MB sein.</target>
+      </trans-unit>
+      <trans-unit id="invmail10" resname="invite_mail.logo.not_written">
+        <source>invite_mail.logo.not_written</source>
+        <target>Das Logo ließ sich nicht ändern: var/branding ist für den Webserver nicht beschreibbar. Näheres steht im Protokoll.</target>
+      </trans-unit>
+      <trans-unit id="invmail11" resname="invite_mail.preview">
+        <source>invite_mail.preview</source>
+        <target>Vorschau</target>
+      </trans-unit>
+      <trans-unit id="invmail12" resname="invite_mail.sample.organizer">
+        <source>invite_mail.sample.organizer</source>
+        <target>Erika Beispiel</target>
+      </trans-unit>
+      <trans-unit id="invmail13" resname="invite_mail.sample.summary">
+        <source>invite_mail.sample.summary</source>
+        <target>Planungstreffen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

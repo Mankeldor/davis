@@ -16,10 +16,11 @@
         </li>
       </ul>
       {# With the auth bypass, nobody is logged in: there is no username to show and nothing to log out of #}
+      {% set inviteMails = calDAVEnabled and invite_from_address %}
       {% set authBypassed = not app.user and adminAuthBypass == 'true' %}
       {% if app.user or authBypassed %}
       <ul class="navbar-nav">
-        {% if app.user or appKeysEnabled %}
+        {% if app.user or appKeysEnabled or inviteMails %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navUserMenu" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
             {% if authBypassed %}🔓 {{ "auth_bypass.label"|trans }}{% else %}👤 {{ app.user.username }}{% endif %}
@@ -28,8 +29,11 @@
             {% if appKeysEnabled %}
             <a class="dropdown-item" href="{{ path('app_key_index') }}">{{ "title.app_keys"|trans }}</a>
             {% endif %}
+            {% if inviteMails %}
+            <a class="dropdown-item" href="{{ path('invite_mail') }}">{{ "title.invite_mail"|trans }}</a>
+            {% endif %}
             {% if app.user %}
-            {% if appKeysEnabled %}<div class="dropdown-divider"></div>{% endif %}
+            {% if appKeysEnabled or inviteMails %}<div class="dropdown-divider"></div>{% endif %}
             <a class="dropdown-item" href="{{ path('app_logout', {_csrf_token: csrf_token('logout')}) }}">{{ "logout"|trans }}</a>
             {% endif %}
           </div>

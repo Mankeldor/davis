@@ -16,6 +16,7 @@ use Twig\TwigFunction;
  * Everything here can be adjusted by the operator without touching the program files:
  *  - INVITE_LOCALE picks the language of the texts (translations/mails+intl-icu.<locale>.xlf),
  *  - INVITE_BRAND_NAME, INVITE_LOGO_URL, INVITE_ACCENT_COLOR and INVITE_FOOTER change the look,
+ *  - a logo can be uploaded in the dashboard instead of naming its address,
  *  - INVITE_TEMPLATES_DIR points to a directory with templates of one's own, looked up before
  *    the ones shipped in templates/mails/.
  *
@@ -51,6 +52,7 @@ class SchedulingMail
         private string $accentColor = '',
         private string $footer = '',
         private string $templatesDir = '',
+        private ?InviteLogo $logo = null,
     ) {
         $this->locale = '' !== trim($this->locale) ? trim($this->locale) : 'en';
         $this->brandName = self::oneLine($this->brandName);
@@ -97,10 +99,27 @@ class SchedulingMail
     }
 
     /**
+     * Where mail clients find the logo: the address from the settings, or else the logo
+     * uploaded in the dashboard, which this server hands out itself.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->configuredLogoUrl() ?? $this->uploadedLogoUrl();
+    }
+
+    private function uploadedLogoUrl(): ?string
+    {
+        $version = $this->logo?->version();
+        $request = $this->requestStack->getMainRequest();
+
+        return $version && $request ? $request->getUriForPath('/branding/logo').'?v='.$version : null;
+    }
+
+    /**
      * The logo is shown only from an absolute web address: a relative one means nothing to a
      * mail client, and anything else would be put into every email as is.
      */
-    public function logoUrl(): ?string
+    public function configuredLogoUrl(): ?string
     {
         $url = trim($this->logoUrl);
         if ('' === $url) {
@@ -114,7 +133,7 @@ class SchedulingMail
 
     public function logoIsInvalid(): bool
     {
-        return '' !== trim($this->logoUrl) && null === $this->logoUrl();
+        return '' !== trim($this->logoUrl) && null === $this->configuredLogoUrl();
     }
 
     public function accentColor(): string
@@ -209,6 +228,7 @@ class SchedulingMail
     public function context(string $action, array $event): array
     {
         $when = $this->when($event['start'], $event['end'], $event['allDay']);
+        $logoSize = $this->configuredLogoUrl() ? null : $this->logo?->displaySize();
 
         return $event + [
             'action' => $action,
@@ -219,6 +239,8 @@ class SchedulingMail
             'brand' => [
                 'name' => $this->brandName,
                 'logoUrl' => $this->logoUrl(),
+                'logoWidth' => $logoSize[0] ?? null,
+                'logoHeight' => $logoSize[1] ?? null,
                 'accentColor' => $this->accentColor(),
                 'footer' => $this->footer,
             ],

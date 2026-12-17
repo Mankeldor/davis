@@ -18,7 +18,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class SchedulingMailFactory
 {
     /**
-     * @param array<string, string> $settings constructor arguments by name (locale, brandName, …)
+     * @param array<string, mixed> $settings constructor arguments by name (locale, brandName, …)
      */
     public static function create(ContainerInterface $container, array $settings = [], ?LoggerInterface $logger = null, bool $withRequest = true): SchedulingMail
     {

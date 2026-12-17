@@ -242,11 +242,13 @@ All of these are optional. This fork writes them in German unless `INVITE_LOCALE
 ```shell
 INVITE_LOCALE=en                         # language of the texts and dates (en, de; this fork: de when empty)
 INVITE_BRAND_NAME="Example Calendar"     # sender shown as "Jane Doe via Example Calendar", and in the footer
-INVITE_LOGO_URL=https://example.org/logo.png  # PNG or JPEG: many mail programs do not show SVG; without it, the brand name stands above the email
+INVITE_LOGO_URL=https://example.org/logo.png  # only for a logo that lies elsewhere, see below
 INVITE_ACCENT_COLOR="#000000"            # in quotes: an unquoted value starting with # is a comment
 INVITE_FOOTER="Example Ltd · 1 Example Street"
 INVITE_EMAIL_LOCAL_USERS=true            # false: users of this server get invitations and replies in their calendar only
 ```
+
+The logo is uploaded in the dashboard: *Invitation emails* in the menu at the top right, which also shows what the emails look like. Davis stores it in `var/branding/` and hands it out itself, at `/branding/logo`, without a login, because the mail clients of those invited fetch it. An update leaves it alone; include `var/branding/` in your backups, and in a container keep it on a volume. `INVITE_LOGO_URL` takes precedence and has to be a PNG or JPEG, since many mail clients do not show SVG. Without a logo, the brand name stands above the email.
 
 Davis sends seven kinds of email: an invitation, an update of it, a cancellation, a notice that the recipient was removed from the event, and the three replies (accepted, tentatively accepted, declined). An update is told apart from an invitation, and a removal from a cancellation, by comparing with the version of the event stored before the change.
 
@@ -275,7 +277,7 @@ The templates get these variables. They will only be added to, not renamed or re
 | `attendees` | A list of `{cn, email, role}`; `email` can be `null` |
 | `locationImageDataAsBase64`, `locationLink` | A map of the location and a link to it, or `false` |
 | `attached` | Whether the event is attached as `invite.ics` (it is not for users of this server) |
-| `brand` | `name`, `logoUrl` (`null` when not set or not usable), `accentColor` (always set), `footer` |
+| `brand` | `name`, `logoUrl` (`null` when not set or not usable), `logoWidth` and `logoHeight` (pixels, `null` for a logo from `INVITE_LOGO_URL`), `accentColor` (always set), `footer` |
 | `locale`, `siteUrl` | The language of the email and the address of this server |
 
 **Free-busy lookup of other users**

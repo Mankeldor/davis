@@ -1013,6 +1013,58 @@
         <source>diagnostics.api_user_management.disabled</source>
         <target>L'API ne peut ni créer ni supprimer d'utilisateurs. Pour l'autoriser, définissez API_USER_MANAGEMENT_ENABLED=true.</target>
       </trans-unit>
+      <trans-unit id="invmail01" resname="title.invite_mail">
+        <source>title.invite_mail</source>
+        <target>E-mails d’invitation</target>
+      </trans-unit>
+      <trans-unit id="invmail02" resname="invite_mail.logo">
+        <source>invite_mail.logo</source>
+        <target>Logo</target>
+      </trans-unit>
+      <trans-unit id="invmail03" resname="invite_mail.logo.help">
+        <source>invite_mail.logo.help</source>
+        <target>Affiché en haut de chaque e-mail d’invitation. PNG, JPEG, GIF, WebP ou SVG, 2 Mo maximum ; il est enregistré en PNG.</target>
+      </trans-unit>
+      <trans-unit id="invmail04" resname="invite_mail.logo.upload">
+        <source>invite_mail.logo.upload</source>
+        <target>Téléverser</target>
+      </trans-unit>
+      <trans-unit id="invmail05" resname="invite_mail.logo.delete">
+        <source>invite_mail.logo.delete</source>
+        <target>Supprimer</target>
+      </trans-unit>
+      <trans-unit id="invmail06" resname="invite_mail.logo.configured">
+        <source>invite_mail.logo.configured</source>
+        <target>Le logo provient de INVITE_LOGO_URL. Videz ce paramètre pour en téléverser un ici.</target>
+      </trans-unit>
+      <trans-unit id="invmail07" resname="invite_mail.logo.saved">
+        <source>invite_mail.logo.saved</source>
+        <target>Le logo a été enregistré.</target>
+      </trans-unit>
+      <trans-unit id="invmail08" resname="invite_mail.logo.deleted">
+        <source>invite_mail.logo.deleted</source>
+        <target>Le logo a été supprimé.</target>
+      </trans-unit>
+      <trans-unit id="invmail09" resname="invite_mail.logo.unusable">
+        <source>invite_mail.logo.unusable</source>
+        <target>Ce fichier ne peut pas servir de logo. Il doit s’agir d’une image de 2 Mo maximum.</target>
+      </trans-unit>
+      <trans-unit id="invmail10" resname="invite_mail.logo.not_written">
+        <source>invite_mail.logo.not_written</source>
+        <target>Le logo n’a pas pu être modifié : var/branding n’est pas accessible en écriture pour le serveur web. Voir le journal pour les détails.</target>
+      </trans-unit>
+      <trans-unit id="invmail11" resname="invite_mail.preview">
+        <source>invite_mail.preview</source>
+        <target>Aperçu</target>
+      </trans-unit>
+      <trans-unit id="invmail12" resname="invite_mail.sample.organizer">
+        <source>invite_mail.sample.organizer</source>
+        <target>Jeanne Exemple</target>
+      </trans-unit>
+      <trans-unit id="invmail13" resname="invite_mail.sample.summary">
+        <source>invite_mail.sample.summary</source>
+        <target>Réunion de planification</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

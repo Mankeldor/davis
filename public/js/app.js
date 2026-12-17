@@ -49,6 +49,50 @@ document.addEventListener('click', event => {
     }
 });
 
+// Mail clients do not show SVG, and the server does not read it. A file input with
+// data-svg-to-png therefore replaces a chosen SVG by a PNG drawn here.
+document.addEventListener('change', async event => {
+    const input = event.target.closest('input[data-svg-to-png]');
+    const file = input && input.files[0];
+    if (!file || file.type !== 'image/svg+xml') {
+        return;
+    }
+
+    const submit = input.form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+        const svg = new DOMParser().parseFromString(await file.text(), 'image/svg+xml').documentElement;
+        const viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        const width = viewBox[2] || parseFloat(svg.getAttribute('width'));
+        const height = viewBox[3] || parseFloat(svg.getAttribute('height'));
+        if (!(width > 0 && height > 0)) {
+            return; // The server says that the file cannot be used
+        }
+        // Without a size of its own in pixels, browsers disagree about how large an SVG is
+        const scale = Math.min(1200 / width, 600 / height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        svg.setAttribute('viewBox', svg.getAttribute('viewBox') || `0 0 ${width} ${height}`);
+        svg.setAttribute('width', canvas.width);
+        svg.setAttribute('height', canvas.height);
+
+        const image = new Image();
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        await image.decode();
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const files = new DataTransfer();
+        files.items.add(new File([png], file.name.replace(/\.svg$/i, '') + '.png', { type: 'image/png' }));
+        input.files = files.files;
+    } catch (e) {
+        console.warn('The SVG could not be converted', e);
+    } finally {
+        submit.disabled = false;
+    }
+});
+
 // Calendar share modal
 const shareModal = document.getElementById('shareModal')
 if (shareModal) {
