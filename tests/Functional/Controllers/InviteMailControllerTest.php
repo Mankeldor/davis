@@ -38,6 +38,7 @@ class InviteMailControllerTest extends WebTestCase
     private static function png(int $width = 800, int $height = 200): string
     {
         $image = imagecreatetruecolor($width, $height);
+        self::assertNotFalse($image);
         ob_start();
         imagepng($image);
 

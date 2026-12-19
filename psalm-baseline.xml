@@ -89,20 +89,12 @@
       <code><![CDATA[$user->getPassword()]]></code>
     </PossiblyNullArgument>
     <UndefinedInterfaceMethod>
-      <code><![CDATA[deletePathsAndTheirChildren]]></code>
       <code><![CDATA[findAllExceptPrincipal]]></code>
       <code><![CDATA[findAllMainPrincipalsWithUserIds]]></code>
-      <code><![CDATA[findByPrincipalUri]]></code>
-      <code><![CDATA[findByPrincipalUri]]></code>
-      <code><![CDATA[findByPrincipalUri]]></code>
-      <code><![CDATA[findByPrincipalUriWithCalendars]]></code>
       <code><![CDATA[findOneById]]></code>
       <code><![CDATA[findOneById]]></code>
       <code><![CDATA[findOneById]]></code>
       <code><![CDATA[findOneById]]></code>
-      <code><![CDATA[findOneByUri]]></code>
-      <code><![CDATA[findOneByUri]]></code>
-      <code><![CDATA[findOneByUri]]></code>
       <code><![CDATA[findOneByUri]]></code>
       <code><![CDATA[findOneByUri]]></code>
       <code><![CDATA[findOneByUri]]></code>
@@ -111,8 +103,6 @@
       <code><![CDATA[findOneByUri]]></code>
       <code><![CDATA[findOneByUri]]></code>
       <code><![CDATA[findWithDelegeesByUris]]></code>
-      <code><![CDATA[forgetUser]]></code>
-      <code><![CDATA[hasDifferentOwner]]></code>
     </UndefinedInterfaceMethod>
   </file>
   <file src="src/Controller/Api/ApiController.php">

@@ -75,6 +75,9 @@ class InviteLogo
 
         [$width, $height] = self::fit($size[0], $size[1], self::WIDTH * self::SCALE, self::HEIGHT * self::SCALE);
         $image = imagecreatetruecolor($width, $height);
+        if (false === $image) {
+            throw new \RuntimeException('The logo cannot be drawn.');
+        }
         imagealphablending($image, false);
         imagesavealpha($image, true);
         imagecopyresampled($image, $source, 0, 0, 0, 0, $width, $height, $size[0], $size[1]);
@@ -108,8 +111,8 @@ class InviteLogo
      */
     private static function fit(int $width, int $height, int $maxWidth, int $maxHeight): array
     {
-        $ratio = min(1, $maxWidth / $width, $maxHeight / $height);
+        $ratio = min(1.0, (float) $maxWidth / (float) $width, (float) $maxHeight / (float) $height);
 
-        return [max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio))];
+        return [max(1, (int) round((float) $width * $ratio)), max(1, (int) round((float) $height * $ratio))];
     }
 }

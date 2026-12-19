@@ -198,6 +198,7 @@ class SchedulingMailTest extends KernelTestCase
         $directory = sys_get_temp_dir().'/davis-logo-'.bin2hex(random_bytes(4));
         $logo = new InviteLogo($directory);
         $image = imagecreatetruecolor(100, 50);
+        self::assertNotFalse($image);
         ob_start();
         imagepng($image);
         $logo->store((string) ob_get_clean());
