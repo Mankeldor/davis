@@ -11,8 +11,10 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
-> **Built on Davis 5.6.4 now.** No migration. Read the release notes of Davis 5.6.4 too; what
-> changes for an installation of this fork is listed here.
+## [5.6.4-st2.1] - 2026-12-19
+
+> **Updating needs no manual step.** No migration. This release is built on Davis 5.6.4;
+> what changes for an installation of this fork is listed here.
 
 ### Added
 
