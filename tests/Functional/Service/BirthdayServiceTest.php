@@ -6,12 +6,14 @@ namespace App\Tests\Services;
 
 use App\Constants;
 use App\Entity\AddressBook;
+use App\Entity\Calendar;
+use App\Entity\CalendarChange;
 use App\Entity\CalendarInstance;
 use App\Entity\CalendarObject;
 use App\Entity\Principal;
 use App\Services\BirthdayService;
 use Doctrine\ORM\EntityManagerInterface;
-use Sabre\CalDAV\Backend\PDO as CalendarBackend;
+use Sabre\DAV\Sharing\Plugin as SharingPlugin;
 use Sabre\VObject\Component\VCalendar;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -26,9 +28,6 @@ class BirthdayServiceTest extends KernelTestCase
 
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $this->service = static::getContainer()->get(BirthdayService::class);
-
-        $pdo = $this->em->getConnection()->getNativeConnection();
-        $this->service->setBackend(new CalendarBackend($pdo));
 
         $this->em->getConnection()->beginTransaction();
     }
@@ -118,6 +117,7 @@ class BirthdayServiceTest extends KernelTestCase
         $vcard = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n";
         $result = $this->service->buildDataFromContact($vcard);
 
+        $this->assertInstanceOf(VCalendar::class, $result);
         $this->assertNotNull($result->VEVENT->VALARM);
     }
 
@@ -128,6 +128,7 @@ class BirthdayServiceTest extends KernelTestCase
     public function testBirthdayEventChangedReturnsFalseWhenSame(): void
     {
         $cal = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n");
+        $this->assertNotNull($cal);
 
         $this->assertFalse($this->service->birthdayEventChanged($cal->serialize(), $cal));
     }
@@ -136,6 +137,8 @@ class BirthdayServiceTest extends KernelTestCase
     {
         $cal1 = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n");
         $cal2 = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900616\r\nEND:VCARD\r\n");
+        $this->assertNotNull($cal1);
+        $this->assertNotNull($cal2);
 
         $this->assertTrue($this->service->birthdayEventChanged($cal1->serialize(), $cal2));
     }
@@ -144,6 +147,8 @@ class BirthdayServiceTest extends KernelTestCase
     {
         $cal1 = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n");
         $cal2 = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Jane Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n");
+        $this->assertNotNull($cal1);
+        $this->assertNotNull($cal2);
 
         $this->assertTrue($this->service->birthdayEventChanged($cal1->serialize(), $cal2));
     }
@@ -151,6 +156,7 @@ class BirthdayServiceTest extends KernelTestCase
     public function testBirthdayEventChangedReturnsTrueOnInvalidExistingData(): void
     {
         $cal = $this->service->buildDataFromContact("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n");
+        $this->assertNotNull($cal);
 
         $this->assertTrue($this->service->birthdayEventChanged('invalid-data', $cal));
     }
@@ -243,6 +249,7 @@ class BirthdayServiceTest extends KernelTestCase
             'principalUri' => 'principals/testuser',
             'uri' => Constants::BIRTHDAY_CALENDAR_URI,
         ]);
+        $this->assertNotNull($instanceBefore);
         $syncTokenBefore = $instanceBefore->getCalendar()->getSynctoken();
 
         $this->service->onCardChanged(
@@ -257,6 +264,7 @@ class BirthdayServiceTest extends KernelTestCase
             'principalUri' => 'principals/testuser',
             'uri' => Constants::BIRTHDAY_CALENDAR_URI,
         ]);
+        $this->assertNotNull($instanceAfter);
         $this->assertGreaterThan($syncTokenBefore, $instanceAfter->getCalendar()->getSynctoken());
     }
 
@@ -300,12 +308,11 @@ class BirthdayServiceTest extends KernelTestCase
 
     public function testOnCardDeletedIsNoopIfNoCalendarObject(): void
     {
+        $this->expectNotToPerformAssertions();
         $addressBook = $this->createAddressBook();
 
         // Should not throw even if no calendar object exists
         $this->service->onCardDeleted($addressBook->getId(), 'nonexistent.vcf');
-
-        $this->addToAssertionCount(1);
     }
 
     // -------------------------------------------------------------------------
@@ -344,15 +351,63 @@ class BirthdayServiceTest extends KernelTestCase
 
     public function testSyncPrincipalDeletesBirthdayCalendarIfNoAddressBooksIncluded(): void
     {
-        $this->service->ensureBirthdayCalendarExists('principals/testuser');
-        $this->createAddressBook(includedInBirthdayCalendar: false);
+        // The calendar must not be empty: its objects and changes reference it, and used to make
+        // the deletion fail on their foreign keys (#331)
+        $addressBook = $this->createAddressBook();
+        $this->service->onCardChanged(
+            $addressBook->getId(),
+            'john.vcf',
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:John Doe\r\nUID:1234\r\nBDAY:19900615\r\nEND:VCARD\r\n"
+        );
+
+        $calendar = $this->em->getRepository(CalendarInstance::class)->findOneBy([
+            'principalUri' => 'principals/testuser',
+            'uri' => Constants::BIRTHDAY_CALENDAR_URI,
+        ])->getCalendar();
+        $calendarId = $calendar->getId();
+        $this->assertCount(1, $this->em->getRepository(CalendarObject::class)->findBy(['calendar' => $calendar]));
+        $this->assertCount(1, $this->em->getRepository(CalendarChange::class)->findBy(['calendar' => $calendar]));
+
+        $addressBook->setIncludedInBirthdayCalendar(false);
+        $this->em->flush();
 
         $this->service->syncPrincipal('principals/testuser');
+
+        $this->em->clear();
 
         $instance = $this->em->getRepository(CalendarInstance::class)->findOneBy([
             'principalUri' => 'principals/testuser',
             'uri' => Constants::BIRTHDAY_CALENDAR_URI,
         ]);
         $this->assertNull($instance);
+        $this->assertNull($this->em->getRepository(Calendar::class)->find($calendarId));
+        $this->assertCount(0, $this->em->getRepository(CalendarObject::class)->findBy(['calendar' => $calendarId]));
+        $this->assertCount(0, $this->em->getRepository(CalendarChange::class)->findBy(['calendar' => $calendarId]));
+    }
+
+    public function testSyncPrincipalDeletesTheSharedInstancesOfTheBirthdayCalendar(): void
+    {
+        $this->createAddressBook(includedInBirthdayCalendar: false);
+        $calendar = $this->service->ensureBirthdayCalendarExists('principals/testuser')->getCalendar();
+        $this->assertNotNull($calendar);
+        $calendarId = $calendar->getId();
+
+        // The same calendar, shared with someone else: it references the calendar too
+        $shared = (new CalendarInstance())
+            ->setPrincipalUri('principals/otheruser')
+            ->setUri('shared-birthdays')
+            ->setDisplayName('Shared birthdays')
+            ->setAccess(SharingPlugin::ACCESS_READ)
+            ->setShareInviteStatus(SharingPlugin::INVITE_ACCEPTED)
+            ->setCalendar($calendar);
+        $this->em->persist($shared);
+        $this->em->flush();
+
+        $this->service->syncPrincipal('principals/testuser');
+
+        $this->em->clear();
+
+        $this->assertNull($this->em->getRepository(Calendar::class)->find($calendarId));
+        $this->assertCount(0, $this->em->getRepository(CalendarInstance::class)->findBy(['calendar' => $calendarId]));
     }
 }

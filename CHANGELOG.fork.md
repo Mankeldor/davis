@@ -11,6 +11,28 @@ section is not released (see `RELEASE.md`).
 
 ## [Unreleased]
 
+> **Built on Davis 5.6.4 now.** No migration. Read the release notes of Davis 5.6.4 too; what
+> changes for an installation of this fork is listed here.
+
+### Added
+
+- **From Davis 5.6.4: delete app keys for good.** `bin/console davis:app-key:delete <app_id>`
+  deletes one revoked key, `bin/console davis:app-key:prune <days>` every key revoked (or
+  expired) at least that many days ago, `--dry-run` shows what would go. Both delete the usage
+  history of the key as well. Davis runs neither on its own; active keys are never touched.
+- **From Davis 5.6.4: update check on the diagnostics page** with `UPDATE_CHECK_ENABLED=true`
+  (off by default). Leave it off for this fork: it asks the original project on GitHub, and a
+  version like `5.6.4-st2.1` always counts as older than `5.6.4` there, so the page would keep
+  reporting an update that is not one.
+- **From Davis 5.6.4: Spanish translation** of the dashboard.
+
+### Fixed
+
+- **From Davis 5.6.4: the birthday calendar.** Saving an address book with a birthday in the
+  dashboard while it is included in the birthday calendar no longer fails with an error 500,
+  nor does removing the last address book from the birthday calendar once that calendar has
+  events.
+
 ## [5.6.3-st2.11] - 2026-12-17
 
 > **Updating needs no manual step.** No migration. To show a logo in the invitation emails,

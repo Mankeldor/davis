@@ -2,12 +2,16 @@
 
 namespace App\Tests\Functional;
 
+use App\Constants;
+use App\Entity\AddressBook;
 use App\Entity\CalendarInstance;
 use App\Entity\CalendarObject;
+use App\Entity\Card;
 use App\Entity\Principal;
+use App\Services\BirthdayService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\BrowserKit\AbstractBrowser;
 
 class DavTest extends WebTestCase
 {
@@ -19,7 +23,7 @@ class DavTest extends WebTestCase
 
     private const SECRET_CALENDAR_DATA = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Davis//Test//EN\r\nBEGIN:VEVENT\r\nUID:secret-1\r\nDTSTAMP:20260101T100000Z\r\nDTSTART:20260101T100000Z\r\nDTEND:20260101T110000Z\r\nSUMMARY:".self::SECRET_SUMMARY."\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
-    public static function requestDavClient(string $method, string $path): AbstractBrowser
+    public static function requestDavClient(string $method, string $path): KernelBrowser
     {
         $client = static::createClient();
         static::requestDav($client, $method, $path);
@@ -51,8 +55,8 @@ class DavTest extends WebTestCase
             ->setComponentType('VEVENT')
             ->setUid('secret-1')
             ->setLastModified(time())
-            ->setFirstOccurence(strtotime('2026-01-01T10:00:00Z'))
-            ->setLastOccurence(strtotime('2026-01-01T11:00:00Z'));
+            ->setFirstOccurence((int) strtotime('2026-01-01T10:00:00Z'))
+            ->setLastOccurence((int) strtotime('2026-01-01T11:00:00Z'));
 
         $em->persist($object);
         $em->flush();
@@ -170,7 +174,7 @@ class DavTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(
-            file_get_contents(static::getContainer()->getParameter('kernel.project_dir').'/vendor/sabre/dav/lib/DAV/Browser/assets/favicon.ico'),
+            file_get_contents(\dirname(__DIR__, 2).'/vendor/sabre/dav/lib/DAV/Browser/assets/favicon.ico'),
             $client->getInternalResponse()->getContent()
         );
     }
@@ -190,6 +194,7 @@ class DavTest extends WebTestCase
             'principalUri' => Principal::PREFIX.'test_user',
             'uri' => 'default',
         ]);
+        $this->assertNotNull($instance);
         $instance->setPublic(true);
         $em->flush();
         $em->clear();
@@ -218,6 +223,7 @@ class DavTest extends WebTestCase
             'principalUri' => Principal::PREFIX.'test_user',
             'uri' => 'default',
         ]);
+        $this->assertNotNull($instance);
         $instance->setPublic(true);
         $em->flush();
         $em->clear();
@@ -279,5 +285,55 @@ class DavTest extends WebTestCase
         $this->assertStringNotContainsString('sabredav-version', $client->getInternalResponse()->getContent());
         $this->assertFalse($client->getResponse()->headers->has('X-Sabre-Version'));
         $this->assertFalse(\Sabre\DAV\Server::$exposeVersion, 'The DAV server must be built with version exposure off');
+    }
+
+    /**
+     * The birthday plugin of the DAV server writes through the backend the birthday service gets
+     * from the container: deleting a card over CardDAV removes its birthday event.
+     */
+    public function testDeletingACardOverCardDavRemovesItsBirthdayEvent(): void
+    {
+        $client = static::createClient();
+
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get('doctrine.orm.entity_manager');
+        $book = $em->getRepository(AddressBook::class)->findOneBy([
+            'principalUri' => Principal::PREFIX.'test_user',
+            'uri' => 'default',
+        ]);
+        $this->assertNotNull($book, 'Fixture address book for test_user is missing');
+        $book->setIncludedInBirthdayCalendar(true);
+
+        $cardData = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Birthday Contact\r\nUID:birthday-1\r\nBDAY:19900615\r\nEND:VCARD\r\n";
+        $em->persist((new Card())
+            ->setAddressBook($book)
+            ->setUri('birthday-contact.vcf')
+            ->setCarddata($cardData)
+            ->setLastmodified(time())
+            ->setSize(strlen($cardData))
+            ->setEtag(md5($cardData)));
+        $em->flush();
+
+        static::getContainer()->get(BirthdayService::class)->syncUser('test_user');
+        $this->assertSame(1, $this->countBirthdayEvents(), 'The sync must create the birthday event');
+
+        static::requestDav($client, 'DELETE', '/dav/addressbooks/test_user/default/birthday-contact.vcf', 'test_user:password');
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertSame(0, $this->countBirthdayEvents());
+    }
+
+    private function countBirthdayEvents(): int
+    {
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get('doctrine.orm.entity_manager');
+        $em->clear();
+        $instance = $em->getRepository(CalendarInstance::class)->findOneBy([
+            'principalUri' => Principal::PREFIX.'test_user',
+            'uri' => Constants::BIRTHDAY_CALENDAR_URI,
+        ]);
+        $this->assertNotNull($instance, 'Birthday calendar instance not found');
+
+        return count($em->getRepository(CalendarObject::class)->findBy(['calendar' => $instance->getCalendar()]));
     }
 }

@@ -16,15 +16,17 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationExc
 
 class ApiControllerTest extends WebTestCase
 {
-    /*
-     * Helper function to get an existing user ID from the user list
+    /**
+     * Fetches the user list and returns the entry of one of the fixture users. The entry is found
+     * by its username rather than its position: the list is ordered by id, but `test_user2` also
+     * contains `test_user`, so a positional lookup would silently pick the wrong user if the order
+     * ever changed.
      *
-     * @param int  $index   Index of the user in the list (0 - first user, 1 - second user)
-     * @param mixed $client
+     * @param int $index 0 for test_user, 1 for test_user2
      *
-     * @return int User ID
+     * @return array{user_id: int, principal_id: int, uri: string, username: string}
      */
-    private function getUserId($client, int $index): int
+    private function getUser($client, int $index): array
     {
         $client->request('GET', '/api/v1/users', [], [], [
             'HTTP_ACCEPT' => 'application/json',
@@ -34,38 +36,28 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         $this->assertArrayHasKey('data', $data);
-        $this->assertStringContainsString('test_user', $data['data'][$index]['username']);
 
-        return $data['data'][$index]['user_id'];
+        $username = ['test_user', 'test_user2'][$index];
+        foreach ($data['data'] as $user) {
+            if ($user['username'] === $username) {
+                return $user;
+            }
+        }
+
+        $this->fail($username.' is not in the user list');
     }
 
-    /*
-     * Helper function to get an existing username from the user list
-     *
-     * @param int  $index   Index of the user in the list (0 - first user, 1 - second user)
-     * @param mixed $client
-     *
-     * @return string Username
-     */
+    private function getUserId($client, int $index): int
+    {
+        return $this->getUser($client, $index)['user_id'];
+    }
+
     private function getUserUsername($client, int $index): string
     {
-        $client->request('GET', '/api/v1/users', [], [], [
-            'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
-        ]);
-
-        $this->assertResponseIsSuccessful();
-        $this->assertResponseHeaderSame('Content-Type', 'application/json');
-
-        $data = json_decode($client->getResponse()->getContent(), true);
-
-        $this->assertArrayHasKey('data', $data);
-        $this->assertStringContainsString('test_user', $data['data'][$index]['username']);
-
-        return $data['data'][$index]['username'];
+        return $this->getUser($client, $index)['username'];
     }
 
     /*
@@ -86,7 +78,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         if ($default) {
             $this->assertMatchesRegularExpression('/^\d+$/', $data['data']['user_calendars'][0]['id']);
@@ -109,7 +101,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('OK', $data['status']);
     }
 
@@ -153,7 +145,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(401);
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('error', $data['status']);
         $this->assertEquals('Invalid X-Davis-API-Token header', $data['message']);
     }
@@ -170,7 +162,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(401);
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('error', $data['status']);
         $this->assertEquals('Missing X-Davis-API-Token header', $data['message']);
     }
@@ -189,7 +181,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         // Check if user1 is present in db
         $this->assertArrayHasKey('user_id', $data['data'][0]);
@@ -228,7 +220,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         // Check if user details are correct
         $this->assertArrayHasKey('user_id', $data['data']);
@@ -255,7 +247,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         // Check if calendar list is correct
         $this->assertArrayHasKey('status', $data);
@@ -283,7 +275,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $calendar_id = $data['data']['user_calendars'][0]['id'];
 
         // Check calendar details endpoint
@@ -294,7 +286,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         // Check if calendar details are correct
         $this->assertArrayHasKey('id', $data['data']);
@@ -333,12 +325,12 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         $this->assertArrayHasKey('status', $data);
         $this->assertEquals('success', $data['status']);
@@ -355,7 +347,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         $this->assertArrayHasKey('events', $data['data']);
         $this->assertTrue($data['data']['events']['enabled']);
@@ -386,11 +378,11 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertArrayHasKey('status', $data);
         $this->assertEquals('success', $data['status']);
 
@@ -402,7 +394,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertArrayHasKey('data', $data);
         $this->assertStringContainsString($payload['name'], $data['data']['displayname']);
         $this->assertStringContainsString($payload['description'], $data['data']['description']);
@@ -432,7 +424,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertArrayHasKey('status', $data);
         $this->assertEquals('success', $data['status']);
         $this->assertArrayHasKey('data', $data);
@@ -458,11 +450,11 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertArrayHasKey('status', $data);
         $this->assertEquals('success', $data['status']);
 
@@ -474,7 +466,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('success', $data['status']);
         $this->assertArrayHasKey('data', $data);
         $this->assertStringContainsString($shareeUsername, $data['data'][0]['username']);
@@ -501,11 +493,11 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('success', $data['status']);
 
         // Check if unshare was applied
@@ -516,7 +508,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('success', $data['status']);
         $this->assertArrayHasKey('data', $data);
         $this->assertEmpty($data['data']);
@@ -544,12 +536,12 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
 
         $this->assertResponseStatusCodeSame(400);
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('error', $data['status']);
         $this->assertStringContainsString('At least one calendar component must be enabled', $data['message']);
     }
@@ -576,12 +568,12 @@ class ApiControllerTest extends WebTestCase
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_DAVIS_API_TOKEN' => $_ENV['API_KEY'],
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode($payload));
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
 
         $this->assertResponseStatusCodeSame(400);
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('error', $data['status']);
         $this->assertStringContainsString('At least one calendar component must be enabled', $data['message']);
     }
@@ -605,7 +597,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('success', $data['status']);
 
         // Check if calendar is deleted
@@ -616,7 +608,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'application/json');
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertEquals('success', $data['status']);
         $this->assertEmpty($data['data']);
     }
@@ -690,7 +682,7 @@ class ApiControllerTest extends WebTestCase
 
         $client->request('DELETE', '/api/v1/calendars/'.$shareeUserId.'/'.$sharedId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
-        $this->assertEquals('success', json_decode($client->getResponse()->getContent(), true)['status']);
+        $this->assertEquals('success', json_decode((string) $client->getResponse()->getContent(), true)['status']);
 
         $em->clear();
         $this->assertNull($em->getRepository(CalendarInstance::class)->find($sharedId), 'The share is gone');
@@ -707,16 +699,16 @@ class ApiControllerTest extends WebTestCase
 
         $shareeUserId = $this->getUserId($client, 1);
 
-        $client->request('PUT', '/api/v1/calendars/'.$shareeUserId.'/'.$sharedId, [], [], $this->apiHeaders(), json_encode(['name' => 'Hijacked', 'events_support' => false, 'tasks_support' => true]));
+        $client->request('PUT', '/api/v1/calendars/'.$shareeUserId.'/'.$sharedId, [], [], $this->apiHeaders(), json_encode(['name' => 'Hijacked', 'events_support' => false, 'tasks_support' => true], JSON_THROW_ON_ERROR));
         $this->assertResponseStatusCodeSame(400);
 
         $client->request('GET', '/api/v1/calendars/'.$shareeUserId.'/shares/'.$sharedId, [], [], $this->apiHeaders());
         $this->assertResponseStatusCodeSame(400);
 
-        $client->request('POST', '/api/v1/calendars/'.$shareeUserId.'/share/'.$sharedId.'/add', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user2', 'write_access' => true]));
+        $client->request('POST', '/api/v1/calendars/'.$shareeUserId.'/share/'.$sharedId.'/add', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user2', 'write_access' => true], JSON_THROW_ON_ERROR));
         $this->assertResponseStatusCodeSame(400);
 
-        $client->request('POST', '/api/v1/calendars/'.$shareeUserId.'/share/'.$sharedId.'/remove', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user2']));
+        $client->request('POST', '/api/v1/calendars/'.$shareeUserId.'/share/'.$sharedId.'/remove', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user2'], JSON_THROW_ON_ERROR));
         $this->assertResponseStatusCodeSame(400);
 
         $em->clear();
@@ -730,12 +722,12 @@ class ApiControllerTest extends WebTestCase
         $userId = $this->getUserId($client, 0);
         $calendarId = $this->getCalendarId($client, $userId, true);
 
-        $client->request('POST', '/api/v1/calendars/'.$userId.'/share/'.$calendarId.'/add', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user', 'write_access' => true]));
+        $client->request('POST', '/api/v1/calendars/'.$userId.'/share/'.$calendarId.'/add', [], [], $this->apiHeaders(), json_encode(['username' => 'test_user', 'write_access' => true], JSON_THROW_ON_ERROR));
         $this->assertResponseStatusCodeSame(400);
 
         $client->request('GET', '/api/v1/calendars/'.$userId.'/shares/'.$calendarId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
-        $this->assertSame([], json_decode($client->getResponse()->getContent(), true)['data']);
+        $this->assertSame([], json_decode((string) $client->getResponse()->getContent(), true)['data']);
     }
 
     /**
@@ -774,7 +766,7 @@ class ApiControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         $byUri = [];
-        foreach (json_decode($client->getResponse()->getContent(), true)['data']['user_calendars'] as $calendar) {
+        foreach (json_decode((string) $client->getResponse()->getContent(), true)['data']['user_calendars'] as $calendar) {
             $byUri[$calendar['uri']] = $calendar;
         }
 
@@ -789,7 +781,7 @@ class ApiControllerTest extends WebTestCase
         $client->request('GET', '/api/v1/calendars/'.$userId.'/'.$byUri['counts_b']['id'], [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
 
-        $details = json_decode($client->getResponse()->getContent(), true)['data'];
+        $details = json_decode((string) $client->getResponse()->getContent(), true)['data'];
         $this->assertSame(0, $details['events']['count']);
         $this->assertSame(2, $details['tasks']['count']);
         $this->assertSame(4, $details['notes']['count']);
@@ -819,17 +811,17 @@ class ApiControllerTest extends WebTestCase
         // test_user2 asking about the instance shared *with* them
         $client->request('GET', '/api/v1/calendars/'.$otherUserId.'/'.$sharedId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
-        $this->assertSame([], json_decode($client->getResponse()->getContent(), true)['data']);
+        $this->assertSame([], json_decode((string) $client->getResponse()->getContent(), true)['data']);
 
         // test_user2 asking about a calendar that is not theirs at all
         $client->request('GET', '/api/v1/calendars/'.$otherUserId.'/'.$ownerId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
-        $this->assertSame([], json_decode($client->getResponse()->getContent(), true)['data']);
+        $this->assertSame([], json_decode((string) $client->getResponse()->getContent(), true)['data']);
 
         // the owner still gets theirs
         $client->request('GET', '/api/v1/calendars/'.$userId.'/'.$ownerId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
-        $this->assertSame($ownerId, json_decode($client->getResponse()->getContent(), true)['data']['id']);
+        $this->assertSame($ownerId, json_decode((string) $client->getResponse()->getContent(), true)['data']['id']);
     }
 
     public function testSharesListToleratesAPrincipalWithoutUser(): void
@@ -852,7 +844,7 @@ class ApiControllerTest extends WebTestCase
         $client->request('GET', '/api/v1/calendars/'.$userId.'/shares/'.$ownerInstanceId, [], [], $this->apiHeaders());
         $this->assertResponseIsSuccessful();
 
-        $data = json_decode($client->getResponse()->getContent(), true);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertCount(1, $data['data']);
         $this->assertSame('ghost', $data['data'][0]['username']);
         $this->assertNull($data['data'][0]['user_id']);

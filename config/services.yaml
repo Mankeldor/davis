@@ -38,6 +38,8 @@ parameters:
     default_invite_email_local_users: "true"
     free_busy_lookup_enabled: "%env(bool:default:default_free_busy_lookup_enabled:FREE_BUSY_LOOKUP_ENABLED)%"
     default_free_busy_lookup_enabled: "false"
+    update_check_enabled: "%env(bool:default:default_update_check_enabled:UPDATE_CHECK_ENABLED)%"
+    default_update_check_enabled: "false"
 
 services:
     # default configuration for services in *this* file
@@ -95,6 +97,10 @@ services:
     App\Services\InviteLogo:
         arguments:
             $directory: "%invite_logo_dir%"
+
+    App\Services\UpdateChecker:
+        arguments:
+            $enabled: "%update_check_enabled%"
 
     App\Command\MailTestCommand:
         arguments:

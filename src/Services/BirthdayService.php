@@ -14,10 +14,12 @@ namespace App\Services;
 use App\Constants;
 use App\Entity\AddressBook;
 use App\Entity\Calendar;
+use App\Entity\CalendarChange;
 use App\Entity\CalendarInstance;
 use App\Entity\CalendarObject;
 use App\Entity\Card;
 use App\Entity\Principal;
+use Doctrine\DBAL\Connection;
 use Doctrine\Persistence\ManagerRegistry;
 use Sabre\CalDAV\Backend\PDO as CalendarBackend;
 use Sabre\DAV\Sharing\Plugin as SharingPlugin;
@@ -31,20 +33,30 @@ use Sabre\VObject\Reader;
 
 class BirthdayService
 {
-    /**
-     * @var CalendarBackend
-     */
-    private $calendarBackend;
+    private ?CalendarBackend $calendarBackend = null;
 
     public function __construct(
         private ManagerRegistry $doctrine,
+        private Connection $connection,
         private string $birthdayReminderOffset,
     ) {
     }
 
-    public function setBackend(CalendarBackend $calendarBackend)
+    /**
+     * The sabre/dav backend that calendar objects are written with, so that sync tokens and
+     * changes are maintained the same way as for the DAV server.
+     *
+     * Built on first use, as getting the native connection opens the database connection.
+     */
+    private function getCalendarBackend(): CalendarBackend
     {
-        $this->calendarBackend = $calendarBackend;
+        if (null === $this->calendarBackend) {
+            /** @var \PDO $pdo */
+            $pdo = $this->connection->getNativeConnection();
+            $this->calendarBackend = new CalendarBackend($pdo);
+        }
+
+        return $this->calendarBackend;
     }
 
     public function onCardChanged(int $addressBookId, string $cardUri, string $cardData): void
@@ -82,7 +94,7 @@ class BirthdayService
         // This is the structure that needs to be passed to the backend methods
         $calendarId = [$calendar->getId(), $calendarInstance->getId()];
 
-        $this->calendarBackend->deleteCalendarObject(
+        $this->getCalendarBackend()->deleteCalendarObject(
             $calendarId,
             $objectUri
         );
@@ -136,9 +148,18 @@ class BirthdayService
         }
 
         $em = $this->doctrine->getManager();
+        $calendar = $instance->getCalendar();
 
-        $em->remove($instance);
-        $em->remove($instance->getCalendar());
+        // Everything that references the calendar has to go first, or its foreign keys reject
+        // the delete. These are queried rather than read from the calendar's collections, as the
+        // objects and changes are written by the Sabre backend, behind Doctrine's back.
+        foreach ([CalendarObject::class, CalendarChange::class, CalendarInstance::class] as $class) {
+            foreach ($this->doctrine->getRepository($class)->findBy(['calendar' => $calendar]) as $entity) {
+                $em->remove($entity);
+            }
+        }
+
+        $em->remove($calendar);
         $em->flush();
     }
 
@@ -199,11 +220,7 @@ class BirthdayService
         }
 
         try {
-            if ($birthday instanceof DateAndOrTime) {
-                $date = $birthday->getDateTime();
-            } else {
-                $date = new \DateTimeImmutable($birthday);
-            }
+            $date = $birthday->getDateTime();
         } catch (\Exception $e) {
             return null;
         }
@@ -338,21 +355,21 @@ class BirthdayService
 
         if (null === $calendarData) {
             if (null !== $existing) {
-                $this->calendarBackend->deleteCalendarObject(
+                $this->getCalendarBackend()->deleteCalendarObject(
                     [$calendar->getId(), $calendarInstance->getId()],
                     $objectUri
                 );
             }
         } else {
             if (null === $existing) {
-                $this->calendarBackend->createCalendarObject(
+                $this->getCalendarBackend()->createCalendarObject(
                     [$calendar->getId(), $calendarInstance->getId()],
                     $objectUri,
                     $calendarData->serialize()
                 );
             } else {
                 if ($this->birthdayEventChanged($existing->getCalendarData(), $calendarData)) {
-                    $this->calendarBackend->updateCalendarObject(
+                    $this->getCalendarBackend()->updateCalendarObject(
                         [$calendar->getId(), $calendarInstance->getId()],
                         $objectUri,
                         $calendarData->serialize()

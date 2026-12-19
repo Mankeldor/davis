@@ -321,6 +321,8 @@ final class DavisIMipPlugin extends SabreBaseIMipPlugin
 
     /**
      * Event handler for the 'schedule' event.
+     *
+     * @psalm-suppress RedundantCondition MESSAGE_ORIGIN_INDICATOR is a knob: the branches on it stay even though it is currently always set
      */
     public function schedule(ITip\Message $iTipMessage)
     {

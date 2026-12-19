@@ -23,7 +23,7 @@
         {% if app.user or appKeysEnabled or inviteMails %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navUserMenu" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            {% if authBypassed %}🔓 {{ "auth_bypass.label"|trans }}{% else %}👤 {{ app.user.username }}{% endif %}
+            {% if authBypassed %}🔓 {{ "auth_bypass.label"|trans }}{% else %}👤 {{ app.user.userIdentifier }}{% endif %}
           </a>
           <div class="dropdown-menu" aria-labelledby="navUserMenu">
             {% if appKeysEnabled %}
@@ -39,7 +39,7 @@
           </div>
         </li>
         {% else %}
-        <li class="nav-item"><span class="navbar-text">🔓 {{ "auth_bypass.label"|trans }}</span></li>
+        <li class="nav-item"><span class="navbar-text" style="display: block; padding: 0.5rem;">🔓 {{ "auth_bypass.label"|trans }}</span></li>
         {% endif %}
         <li class="nav-item dropdown">
           <button class="nav-link py-2 px-0 px-lg-2 dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" aria-label="{{ "toggle.theme"|trans }}">
