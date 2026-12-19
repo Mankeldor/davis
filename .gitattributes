@@ -12,6 +12,8 @@
 /docker             export-ignore
 /docs               export-ignore
 /phpunit.xml.dist   export-ignore
+/psalm.xml          export-ignore
+/psalm-baseline.xml export-ignore
 /tests              export-ignore
 /CHANGELOG.fork.md  export-ignore
 /RELEASE.md         export-ignore

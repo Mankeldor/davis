@@ -43,7 +43,8 @@ done
 # The more important list. A missing file shows itself; one that should not be there never does.
 surplus=""
 for f in .git .github .gitattributes .gitignore .dockerignore .hadolint.yaml .php-cs-fixer.php \
-         .env.local .env.test tests phpunit.xml.dist bin/phpunit docker docs _screenshots \
+         .env.local .env.test tests phpunit.xml.dist psalm.xml psalm-baseline.xml bin/phpunit \
+         docker docs _screenshots \
          vendor var dist CHANGELOG.fork.md RELEASE.md; do
     [ ! -e "${DIST}/${NAME}/$f" ] || surplus="$surplus $f"
 done
